@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpeakSharp</title>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="page-orb page-orb-one"></div>
+  <div class="page-orb page-orb-two"></div>
+  <div class="container">
+    <header class="masthead">
+      <div class="masthead-copy">
+        <div class="logo">
+          <div class="logo-icon"><i data-lucide="target"></i></div>
+          <div>
+            <p class="eyebrow">Interview rehearsal system</p>
+            <h1>SpeakSharp</h1>
+          </div>
+        </div>
+        <p class="masthead-note">Practice one question at a time. Write, speak, review, repeat.</p>
+      </div>
+      <div class="header-status">
+        <div class="ai-status-badge" id="aiStatusBadge">Checking AI</div>
+        <div class="progress-bar" id="progressBar" hidden>
+          <span class="progress-label">Progress</span>
+          <span><span class="current" id="currentQ">1</span>/<span id="totalQ">5</span></span>
+        </div>
+        <div class="header-score" id="headerScore" hidden>
+          <span class="header-score-label">Avg Score</span>
+          <span class="header-score-value" id="headerScoreValue">--</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-grid">
+      <section class="main-stage">
+        <div id="startScreen" class="card start-screen">
+          <div class="hero-badge">Write, speak, improve</div>
+          <div class="start-layout">
+            <div class="start-copy">
+              <h2><i data-lucide="message-square-text" class="inline-icon"></i>Sharpen answers before the real interview</h2>
+              <p>Five questions. One clear flow. Better answers.</p>
+              <div class="profile-form">
+                <div class="panel-label">Interview setup</div>
+                <div class="profile-grid">
+                  <label class="settings-field">
+                    <span>Name</span>
+                    <input id="candidateName" type="text" placeholder="Your name">
+                  </label>
+                  <label class="settings-field">
+                    <span>Designation</span>
+                    <input id="candidateRole" type="text" placeholder="Frontend Developer">
+                  </label>
+                  <label class="settings-field profile-grid-full">
+                    <span>Role level</span>
+                    <select id="candidateLevel">
+                      <option value="">Select role level</option>
+                      <option value="Intern">Intern</option>
+                      <option value="Trainee">Trainee</option>
+                      <option value="Junior">Junior</option>
+                      <option value="Associate">Associate</option>
+                      <option value="Mid-Level">Mid-Level</option>
+                      <option value="Senior">Senior</option>
+                      <option value="Staff">Staff</option>
+                      <option value="Principal">Principal</option>
+                      <option value="Architect">Architect</option>
+                      <option value="Team Lead">Team Lead</option>
+                      <option value="Tech Lead">Tech Lead</option>
+                      <option value="Manager">Manager</option>
+                      <option value="Senior Manager">Senior Manager</option>
+                      <option value="Director">Director</option>
+                      <option value="Vice President">Vice President</option>
+                      <option value="Head">Head</option>
+                      <option value="C-Level">C-Level</option>
+                    </select>
+                  </label>
+                  <label class="settings-field profile-grid-full">
+                    <span>Total years of experience</span>
+                    <input id="candidateExperience" type="number" min="0" max="50" step="0.5" placeholder="3">
+                  </label>
+                </div>
+              </div>
+              <div class="start-actions">
+                <button class="btn start-primary-action" id="startBtn">Start Interview</button>
+                <div class="start-secondary-actions">
+                  <button class="btn btn-secondary" id="resumeBtn" hidden>Resume Saved Session</button>
+                  <button class="btn btn-secondary" id="discardSessionBtn" hidden>Start Fresh</button>
+                </div>
+              </div>
+              <div class="resume-panel" id="resumePanel" hidden>
+                <p class="resume-note" id="resumeNote">Saved session available</p>
+                <p class="resume-meta" id="resumeMeta"></p>
+              </div>
+            </div>
+            <div class="start-panel">
+              <div class="panel-label">Flow</div>
+              <div class="start-checklist">
+                <div class="check-item"><i data-lucide="pen-line"></i><span>Write the answer.</span></div>
+                <div class="check-item"><i data-lucide="mic"></i><span>Speak the answer.</span></div>
+                <div class="check-item"><i data-lucide="bar-chart-3"></i><span>Review the score.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="questionScreen" hidden>
+          <div class="card question-card">
+            <div class="question-header">
+              <div>
+                <div class="panel-label">Current prompt</div>
+                <span class="question-category" id="questionCategory">Behavioral</span>
+              </div>
+              <div class="question-progress-meta">
+                <span class="question-progress-label" id="questionProgressLabel">Question 1 of 5</span>
+                <span class="question-progress-subtle" id="questionCompletedLabel">0 completed</span>
+              </div>
+            </div>
+            <div class="question-text" id="questionText"></div>
+
+            <div class="panel-label">Interview flow</div>
+            <div class="step-indicator">
+              <div class="step active" id="stepWrite"><i data-lucide="pen-line"></i> Write</div>
+              <div class="step" id="stepSpeak"><i data-lucide="mic"></i> Speak</div>
+              <div class="step" id="stepDone"><i data-lucide="check-circle"></i> Done</div>
+            </div>
+            <div class="step-focus" id="stepFocusLabel">Current step: Write your answer</div>
+
+            <div class="error-message" id="errorMessage"></div>
+
+            <div class="input-section show" id="writeSection">
+              <div class="coach-strip">
+                <div class="coach-head">
+                  <span class="coach-title">Writing Coach</span>
+                  <span class="coach-kicker" id="writeCoachLive">Aim for 3-5 sentences with a clear result.</span>
+                </div>
+                <p class="coach-copy">State the situation, what you did, the outcome, and one lesson learned.</p>
+              </div>
+              <textarea id="responseText" placeholder="Type your answer here..." maxlength="1500"></textarea>
+              <div class="word-count" id="wordCount">0 / 300 words</div>
+              <div class="signal-list" id="writingSignals"></div>
+              <div class="micro-feedback" id="writingMicroFeedback">Write a focused answer with an outcome and lesson.</div>
+              <div class="action-btns">
+                <button class="btn" id="submitWriteBtn">Submit Written Answer</button>
+              </div>
+            </div>
+
+            <div class="input-section" id="speakSection">
+              <div class="coach-strip">
+                <div class="coach-head">
+                  <span class="coach-title">Speaking Coach</span>
+                  <span class="coach-kicker" id="speakCoachLive">Speak for 20-40 seconds and avoid filler words.</span>
+                </div>
+                <p class="coach-copy">Start directly, pause instead of saying “um”, and land on the outcome quickly.</p>
+              </div>
+              <div class="speak-shell">
+                <div class="speak-controls">
+                  <button class="record-btn" id="recordBtn" type="button"><i data-lucide="mic"></i></button>
+                  <p class="muted-text" id="recordingHint">Click to start/stop recording</p>
+                </div>
+                <div class="transcript-panel">
+                  <div class="panel-label">Live transcript</div>
+                  <div class="transcript" id="transcript">
+                    <span class="transcript-placeholder">Your speech will appear here...</span>
+                  </div>
+                </div>
+              </div>
+              <div class="signal-list" id="speakingSignals"></div>
+              <div class="micro-feedback" id="speakingMicroFeedback">Keep the first sentence direct and reduce filler words.</div>
+              <div class="action-btns">
+                <button class="btn btn-secondary" id="resetTranscriptBtn" type="button">Reset Transcript</button>
+                <button class="btn" id="submitSpeakBtn">Submit Spoken Answer</button>
+              </div>
+            </div>
+
+            <div class="action-btns nav-actions">
+              <button class="btn btn-secondary" id="backToStartBtn"><i data-lucide="house"></i> Back to Home</button>
+              <button class="btn btn-secondary" id="prevBtn"><i data-lucide="chevron-left"></i> Previous</button>
+              <button class="btn" id="nextBtn" disabled>Next Question <i data-lucide="chevron-right"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div id="resultsScreen" class="card results-screen">
+          <div class="panel-label">Session complete</div>
+          <h2 class="results-title"><i data-lucide="trophy" class="inline-icon"></i>Interview Complete!</h2>
+          <p class="results-note">Review the breakdown and start another round.</p>
+
+          <div class="final-score">
+            <div class="final-score-value" id="finalScore">--</div>
+            <div class="final-score-label"><i data-lucide="bar-chart-3" class="inline-icon small"></i>Overall Score</div>
+          </div>
+
+          <div class="score-breakdown">
+            <h3>Question Breakdown</h3>
+            <div id="breakdownList"></div>
+          </div>
+
+          <div class="action-btns centered-actions">
+            <button class="btn btn-secondary" id="newInterviewBtn">New Interview</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-rail">
+        <div class="card rail-card">
+          <div class="panel-label">Reminder</div>
+          <h3 class="rail-title">Keep it simple</h3>
+          <div class="rail-points">
+            <div class="rail-point">
+              <strong>Direct opening</strong>
+              <p>Answer early.</p>
+            </div>
+            <div class="rail-point">
+              <strong>Clear structure</strong>
+              <p>Situation, action, result.</p>
+            </div>
+            <div class="rail-point">
+              <strong>Measured delivery</strong>
+              <p>Pause instead of fillers.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card history-card">
+          <div class="panel-label">Saved sessions</div>
+          <h3 class="history-title">Past Interviews</h3>
+          <div class="history-list" id="historyList"></div>
+        </div>
+      </aside>
+    </main>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>Analyzing your response...</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+
+  <footer class="app-footer">
+    <span>Developed by <a href="https://bala.work" target="_blank" rel="noopener noreferrer">Bala</a></span>
+    <span class="footer-dot">·</span>
+    <a href="https://bala.work" target="_blank" rel="noopener noreferrer">bala.work</a>
+  </footer>
+</body>
+</html>
