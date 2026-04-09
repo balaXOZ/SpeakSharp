@@ -1,5 +1,7 @@
 # SpeakSharp
 
+![SpeakSharp Banner](./assets/speaksharp-cover.png)
+
 SpeakSharp is a lightweight interview rehearsal app for practicing written and spoken answers in one flow. You answer one question at a time, submit a written response, record a spoken response, and review AI-assisted scoring and feedback at the end of the session.
 
 ## What It Does
